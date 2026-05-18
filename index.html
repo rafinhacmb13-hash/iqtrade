@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FOREX Panel | Assistente de Ativos, Risco e Disciplina</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="hero brand-hero">
+      <div class="hero-bg"></div>
+      <div class="hero-lines"></div>
+
+      <div class="topbar">
+        <a class="brand-lockup" href="#tab-agora" aria-label="FOREX Panel">
+          <img src="assets/logo-forex.png" alt="Logo FOREX" class="brand-logo" />
+          <div>
+            <strong>FOREX Panel</strong>
+            <span>Assistente operacional</span>
+          </div>
+        </a>
+
+        <div class="top-actions">
+          <span class="live-dot"><i></i> Scanner local ativo</span>
+          <button class="ghost-btn mini-nav" data-tab-shortcut="calculadora">Calcular risco</button>
+          <button class="primary-btn mini-nav" data-tab-shortcut="agora">Top 3 agora</button>
+        </div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-grid hero-grid-new">
+          <div class="hero-copy">
+            <p class="eyebrow">Velocidade • precisão • disciplina</p>
+            <h1>Painel operacional <span>FOREX</span></h1>
+            <p class="hero-text">
+              Ferramenta auxiliar para organizar sua sessão, escolher os <strong>3 melhores ativos do momento</strong>,
+              calcular capital/stop e manter disciplina antes de operar.
+            </p>
+
+            <div class="hero-actions">
+              <button class="primary-btn mini-nav" data-tab-shortcut="agora">Ver Top 3 ativos</button>
+              <button class="ghost-btn mini-nav" data-tab-shortcut="ativo">Analisar ativo</button>
+              <button class="ghost-btn mini-nav" data-tab-shortcut="otc">OTC/Binário</button>
+              <button class="ghost-btn mini-nav" data-tab-shortcut="scalping">Scalping S/R</button>
+            </div>
+
+            <div class="hero-badges">
+              <div><strong>Top 3 automático</strong><span>Por horário, sessão e risco</span></div>
+              <div><strong>Gestão de banca</strong><span>Entrada, stop diário e payout</span></div>
+              <div><strong>Diário operacional</strong><span>Resultado e controle emocional</span></div>
+            </div>
+
+            <div class="notice danger">
+              <strong>Atenção:</strong> esta ferramenta é educacional e não envia ordens. O ranking mostra prioridade para
+              <strong>observar</strong>, não sinal de compra/venda. A IQ Option já foi alvo de alerta da CVM no Brasil.
+            </div>
+          </div>
+
+          <aside class="hero-visual-card">
+            <img src="assets/logo-forex.png" alt="Identidade visual FOREX" />
+            <div class="quick-clock-card">
+              <span>Agora no Brasil</span>
+              <strong id="heroClock">--:--:--</strong>
+              <small id="heroDate">Carregando data...</small>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" aria-label="Navegação principal">
+      <button class="tab-btn active" data-tab="agora">Dashboard / Top 3 Agora</button>
+      <button class="tab-btn" data-tab="calculadora">Capital & Stop</button>
+      <button class="tab-btn" data-tab="ativo">Analisador de Ativos</button>
+      <button class="tab-btn" data-tab="otc">OTC / Binário</button>
+      <button class="tab-btn" data-tab="scalping">Scalping S/R + Blitz</button>
+      <button class="tab-btn" data-tab="ranking">Ranking & Horários</button>
+      <button class="tab-btn" data-tab="diario">Diário de Operações</button>
+      <button class="tab-btn" data-tab="checklist">Plano / Checklist</button>
+    </nav>
+
+    <main>
+      <!-- PAINEL AGORA -->
+      <section id="tab-agora" class="tab-panel active">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Scanner automático</p>
+            <h2>Top 3 ativos do momento</h2>
+          </div>
+          <button id="refreshNowBtn" class="ghost-btn">Atualizar agora</button>
+        </div>
+
+        <div class="control-grid">
+          <label>
+            Perfil operacional
+            <select id="profileSelect">
+              <option value="conservador">Conservador</option>
+              <option value="iniciante" selected>Iniciante</option>
+              <option value="intermediario">Intermediário</option>
+              <option value="agressivo">Agressivo</option>
+            </select>
+          </label>
+
+          <label>
+            Notícias fortes próximas?
+            <select id="newsRisk">
+              <option value="none" selected>Não informado / normal</option>
+              <option value="medium">Sim, notícia média</option>
+              <option value="high">Sim, notícia forte</option>
+            </select>
+          </label>
+
+          <label>
+            Modo de proteção
+            <select id="protectionMode">
+              <option value="safe" selected>Evitar OTC, cripto e agressivos</option>
+              <option value="balanced">Permitir intermediários</option>
+              <option value="free">Mostrar todos</option>
+            </select>
+          </label>
+
+          <label>
+            Tipo de operação
+            <select id="operationType">
+              <option value="observacao" selected>Somente observar/setup</option>
+              <option value="binaria">Opções / binária</option>
+              <option value="cfd">CFD / alavancagem</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="scanner-layout">
+          <article class="best-card">
+            <div class="best-topline">
+              <span id="sessionBadge" class="pill">Sessão</span>
+              <span id="bestScore" class="score-pill">0/100</span>
+            </div>
+
+            <p class="eyebrow">Ranking automático para observar agora</p>
+            <h3 id="bestAssetName">Calculando...</h3>
+            <p id="bestAssetSubtitle" class="asset-subtitle">Analisando horário, liquidez e risco.</p>
+
+            <div id="topThreeCards" class="top-three-grid" aria-live="polite"></div>
+
+            <div class="meter">
+              <div id="bestMeterBar"></div>
+            </div>
+
+            <div class="best-metrics">
+              <div>
+                <span>Liquidez</span>
+                <strong id="bestLiquidity">--</strong>
+              </div>
+              <div>
+                <span>Risco</span>
+                <strong id="bestRisk">--</strong>
+              </div>
+              <div>
+                <span>Horário</span>
+                <strong id="bestWindow">--</strong>
+              </div>
+            </div>
+
+            <div id="bestReason" class="reason-box">
+              Aguarde a leitura automática.
+            </div>
+
+            <div class="action-box" id="bestActionBox">
+              <strong>Conduta sugerida:</strong>
+              <span id="bestAction">Acompanhar, aguardar setup claro e respeitar o stop.</span>
+            </div>
+          </article>
+
+          <aside class="side-stack">
+            <div class="card">
+              <h3>Status do dia</h3>
+              <div id="todayRiskStatus" class="risk-status neutral">
+                Configure seu capital na calculadora para ativar o controle de stop.
+              </div>
+              <div class="mini-grid">
+                <div>
+                  <span>Resultado hoje</span>
+                  <strong id="todayPnl">R$ 0,00</strong>
+                </div>
+                <div>
+                  <span>Stop diário</span>
+                  <strong id="todayStop">--</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3>Outras alternativas</h3>
+              <div id="alternativesList" class="asset-list"></div>
+            </div>
+
+            <div class="card">
+              <h3>Evitar agora</h3>
+              <div id="avoidList" class="asset-list danger-list"></div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="info-strip">
+          <div>
+            <strong>Como o sistema decide?</strong>
+            <span>Ele pontua e ordena os ativos por sessão, liquidez, perfil de risco, notícias, horário e modo de proteção.</span>
+          </div>
+          <div>
+            <strong>Importante</strong>
+            <span>O resultado é uma prioridade de observação, não ordem de compra/venda.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- CALCULADORA -->
+      <section id="tab-calculadora" class="tab-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Gestão de banca</p>
+            <h2>Calculadora automática de capital e stop</h2>
+          </div>
+          <button id="saveRiskBtn" class="primary-btn">Salvar configuração</button>
+        </div>
+
+        <div class="calculator-layout">
+          <div class="card">
+            <div class="form-grid">
+              <label>
+                Capital disponível
+                <input id="capitalInput" type="number" min="0" step="10" placeholder="Ex: 500" />
+              </label>
+
+              <label>
+                Risco por operação (%)
+                <input id="riskInput" type="number" min="0.1" max="5" step="0.1" value="1" />
+              </label>
+
+              <label>
+                Stop diário (%)
+                <input id="dailyStopInput" type="number" min="0.5" max="20" step="0.1" value="3" />
+              </label>
+
+              <label>
+                Stop semanal (%)
+                <input id="weeklyStopInput" type="number" min="1" max="40" step="0.1" value="6" />
+              </label>
+
+              <label>
+                Payout médio (%)
+                <input id="payoutInput" type="number" min="50" max="98" step="1" value="80" />
+              </label>
+
+              <label>
+                Margem CFD máxima (% da banca)
+                <input id="marginInput" type="number" min="1" max="50" step="1" value="15" />
+              </label>
+            </div>
+
+            <div class="notice">
+              Sugestão conservadora: risco de 0,5% a 1% por entrada e parar ao bater o stop diário.
+              Nunca usar martingale para recuperar loss.
+            </div>
+          </div>
+
+          <div class="result-grid">
+            <div class="metric-card">
+              <span>Entrada máxima</span>
+              <strong id="maxEntryResult">R$ 0,00</strong>
+              <small>Valor sugerido por operação</small>
+            </div>
+            <div class="metric-card">
+              <span>Stop diário</span>
+              <strong id="dailyStopResult">R$ 0,00</strong>
+              <small>Perda máxima do dia</small>
+            </div>
+            <div class="metric-card">
+              <span>Stop semanal</span>
+              <strong id="weeklyStopResult">R$ 0,00</strong>
+              <small>Perda máxima da semana</small>
+            </div>
+            <div class="metric-card">
+              <span>Margem CFD</span>
+              <strong id="marginResult">R$ 0,00</strong>
+              <small>Exposição máxima sugerida</small>
+            </div>
+            <div class="metric-card wide">
+              <span>Taxa mínima para empatar</span>
+              <strong id="breakEvenResult">--%</strong>
+              <small>Com base no payout informado</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALISADOR DO ATIVO -->
+      <section id="tab-ativo" class="tab-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Escolha manual</p>
+            <h2>Analisador do Ativo</h2>
+          </div>
+          <select id="assetSelect" class="asset-select"></select>
+        </div>
+
+        <div class="asset-dashboard">
+          <article class="card asset-main">
+            <div class="asset-title-row">
+              <div>
+                <p class="eyebrow">Ativo selecionado</p>
+                <h3 id="assetTitle">--</h3>
+              </div>
+              <span id="assetTypeBadge" class="pill">--</span>
+            </div>
+
+            <p id="assetDescription" class="asset-description">Selecione um ativo para analisar.</p>
+
+            <div class="asset-now-box">
+              <div>
+                <span>Nota agora</span>
+                <strong id="assetCurrentScore">--/100</strong>
+              </div>
+              <div>
+                <span>Status</span>
+                <strong id="assetCurrentStatus">--</strong>
+              </div>
+              <div>
+                <span>Melhor horário</span>
+                <strong id="assetBestHours">--</strong>
+              </div>
+            </div>
+
+            <div id="assetTips" class="tag-list"></div>
+          </article>
+
+          <div class="card">
+            <h3>Correlações para observar</h3>
+            <div id="assetCorrelations" class="correlation-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Liquidez e comportamento</h3>
+            <div id="assetLiquidity" class="text-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Quando evitar</h3>
+            <div id="assetAvoid" class="text-list warning-list"></div>
+          </div>
+        </div>
+      </section>
+
+
+      <!-- OTC / BINÁRIO -->
+      <section id="tab-otc" class="tab-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Modo específico</p>
+            <h2>OTC / Binário — Top 3 para observar agora</h2>
+          </div>
+          <button id="refreshOtcBtn" class="ghost-btn">Atualizar OTC agora</button>
+        </div>
+
+        <div class="notice danger">
+          <strong>Atenção:</strong> OTC e operações binárias/turbo são de risco elevado. Esta aba não gera sinal de compra/venda;
+          ela apenas organiza os ativos com maior prioridade de <strong>observação</strong> por horário, estabilidade visual e risco.
+          Evite usar OTC para recuperar loss ou operar emocionalmente.
+        </div>
+
+        <div class="control-grid otc-controls">
+          <label>
+            Perfil no OTC
+            <select id="otcProfileSelect">
+              <option value="defensivo" selected>Defensivo / estudo</option>
+              <option value="equilibrado">Equilibrado</option>
+              <option value="agressivo">Agressivo</option>
+            </select>
+          </label>
+          <label>
+            Tempo de expiração
+            <select id="otcExpirySelect">
+              <option value="blitz">Blitz / 5s a 30s</option>
+              <option value="1m">1 minuto / turbo</option>
+              <option value="5m" selected>5 minutos</option>
+              <option value="15m">15 minutos</option>
+            </select>
+          </label>
+          <label>
+            Payout atual (%)
+            <input id="otcPayoutInput" type="number" min="50" max="98" step="1" value="80" />
+          </label>
+          <label>
+            Entrada simulada
+            <input id="otcEntryInput" type="number" min="0" step="1" placeholder="Ex: 5" />
+          </label>
+        </div>
+
+        <div class="otc-layout">
+          <article class="best-card otc-main-card">
+            <div class="best-topline">
+              <span id="otcSessionBadge" class="pill">OTC</span>
+              <span id="otcBreakEven" class="score-pill">--%</span>
+            </div>
+            <p class="eyebrow">Top 3 OTC agora</p>
+            <h3 id="otcBestTitle">Calculando OTC...</h3>
+            <p id="otcBestSubtitle" class="asset-subtitle">Pontuação por horário, risco, expiração e perfil.</p>
+            <div id="otcTopThreeCards" class="top-three-grid otc-top-grid" aria-live="polite"></div>
+            <div class="action-box" id="otcActionBox">
+              <strong>Regra principal:</strong>
+              <span id="otcMainAdvice">Aguarde padrão limpo, evite notícia forte e não opere OTC depois de sequência de loss.</span>
+            </div>
+          </article>
+
+          <aside class="side-stack">
+            <div class="card otc-payout-card">
+              <h3>Matemática da binária</h3>
+              <div class="mini-grid">
+                <div><span>Entrada</span><strong id="otcEntryResult">R$ 0,00</strong></div>
+                <div><span>Ganho se win</span><strong id="otcWinResult">R$ 0,00</strong></div>
+                <div><span>Perda se loss</span><strong id="otcLossResult">R$ 0,00</strong></div>
+                <div><span>Acerto mínimo</span><strong id="otcBreakEvenResult">--%</strong></div>
+              </div>
+              <div id="otcMathAdvice" class="notice"></div>
+            </div>
+
+            <div class="card">
+              <h3>Evitar no OTC</h3>
+              <div class="text-list warning-list">
+                <div>Após bater stop diário ou 2–3 losses seguidos.</div>
+                <div>Quando o payout estiver baixo demais para compensar o risco.</div>
+                <div>Em candle muito esticado, sem pullback ou sem região clara.</div>
+                <div>Quando houver mercado real aberto com alternativa melhor para observar.</div>
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div class="asset-dashboard otc-analysis-grid">
+          <article class="card asset-main">
+            <div class="asset-title-row">
+              <div>
+                <p class="eyebrow">Análise OTC manual</p>
+                <h3 id="otcAssetTitle">--</h3>
+              </div>
+              <select id="otcAssetSelect" class="asset-select"></select>
+            </div>
+            <p id="otcAssetDescription" class="asset-description">Selecione um OTC para ver as dicas.</p>
+            <div class="asset-now-box">
+              <div><span>Nota agora</span><strong id="otcAssetScore">--/100</strong></div>
+              <div><span>Perfil</span><strong id="otcAssetProfile">--</strong></div>
+              <div><span>Melhor janela</span><strong id="otcAssetHours">--</strong></div>
+            </div>
+            <div id="otcAssetTips" class="tag-list"></div>
+          </article>
+
+          <div class="card">
+            <h3>Correlação / referência</h3>
+            <div id="otcAssetCorrelation" class="correlation-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Liquidez visual e leitura</h3>
+            <div id="otcAssetLiquidity" class="text-list"></div>
+          </div>
+
+          <div class="card">
+            <h3>Melhores horários / cuidado</h3>
+            <div id="otcAssetAvoid" class="text-list warning-list"></div>
+          </div>
+        </div>
+      </section>
+
+
+
+      <!-- SCALPING SUPORTE / RESISTÊNCIA -->
+      <section id="tab-scalping" class="tab-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Plano prático</p>
+            <h2>Scalping em suporte/resistência</h2>
+          </div>
+          <button class="primary-btn mini-nav" data-tab-shortcut="calculadora">Recalcular banca</button>
+        </div>
+
+        <div class="verdict-panel">
+          <div class="verdict-badge">Veredito</div>
+          <h3>Para suporte e resistência, o melhor é <span>Digital/Binário em ativo real</span>.</h3>
+          <p>
+            OTC e Blitz entram como modo de estudo/alto risco. Para dinheiro real, a leitura de suporte e resistência tende a ser mais limpa quando existe mercado real,
+            liquidez real e reação de players reais. Blitz é muito rápido e aumenta ruído, ansiedade e entrada impulsiva.
+          </p>
+          <div class="verdict-actions">
+            <span>Preferência: EUR/USD real</span>
+            <span>Expiração ideal: 3 a 5 candles</span>
+            <span>OTC: só com cautela</span>
+            <span>Blitz: não usar como principal</span>
+          </div>
+        </div>
+
+        <div class="mode-grid">
+          <article class="mode-card recommended">
+            <div class="mode-score">92/100</div>
+            <h3>Digital em ativo real</h3>
+            <p>Melhor encaixe para suporte/resistência. Permite trabalhar região, tempo e confirmação com mais flexibilidade.</p>
+            <ul>
+              <li>Melhor para EUR/USD, USD/JPY e GBP/USD.</li>
+              <li>Usar expiração de 3 a 5 candles.</li>
+              <li>Evitar notícia forte e candle muito esticado.</li>
+            </ul>
+          </article>
+
+          <article class="mode-card good">
+            <div class="mode-score">78/100</div>
+            <h3>Binário em ativo real</h3>
+            <p>Boa alternativa pela simplicidade, mas depende muito do payout. Abaixo de 75%, a conta começa a ficar ruim.</p>
+            <ul>
+              <li>Ideal com payout acima de 80%.</li>
+              <li>Não entrar longe da região de suporte/resistência.</li>
+              <li>Não operar 30s/1m seco sem confirmação.</li>
+            </ul>
+          </article>
+
+          <article class="mode-card caution">
+            <div class="mode-score">35/100</div>
+            <h3>OTC</h3>
+            <p>Serve para treino ou estudo quando o mercado real está fechado, mas a correlação com o ativo real é limitada.</p>
+            <ul>
+              <li>Usar entrada menor: 0,25% a 0,50% da banca.</li>
+              <li>Preferir EUR/USD OTC e USD/JPY OTC.</li>
+              <li>Evitar após loss, ansiedade ou payout baixo.</li>
+            </ul>
+          </article>
+
+          <article class="mode-card danger-mode">
+            <div class="mode-score">20/100</div>
+            <h3>Blitz</h3>
+            <p>Não é uma boa como principal para suporte/resistência. O tempo é curto demais e favorece ruído, emoção e overtrade.</p>
+            <ul>
+              <li>Usar apenas demo ou valor simbólico.</li>
+              <li>Evitar para recuperar prejuízo.</li>
+              <li>Se insistir: máximo 0,25% da banca por entrada.</li>
+            </ul>
+          </article>
+        </div>
+
+        <div class="scalping-layout">
+          <article class="card">
+            <h3>Top 3 ativos para scalping S/R</h3>
+            <div class="sr-rank-list">
+              <div>
+                <strong>1º EUR/USD real</strong>
+                <span>Mais equilibrado, bom para iniciante, respeita melhor regiões e costuma ter melhor liquidez.</span>
+              </div>
+              <div>
+                <strong>2º USD/JPY real</strong>
+                <span>Bom para regiões técnicas, principalmente quando o dólar está direcional ou na sessão asiática.</span>
+              </div>
+              <div>
+                <strong>3º GBP/USD real</strong>
+                <span>Boa movimentação, mas mais agressivo. Usar só quando o setup estiver muito claro.</span>
+              </div>
+              <div class="muted-rank">
+                <strong>Gold / XAU/USD</strong>
+                <span>Somente para experiência maior. Respeita regiões, mas faz muitas falsas rompidas.</span>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Tempo gráfico x expiração</h3>
+            <div class="timing-table">
+              <div><span>Analisa no M1</span><strong>Expiração 3 a 5 minutos</strong></div>
+              <div><span>Analisa no M5</span><strong>Expiração 10 a 15 minutos</strong></div>
+              <div><span>Analisa no M15</span><strong>Expiração 30 minutos ou mais</strong></div>
+              <div><span>Blitz 5s/30s</span><strong>Evitar como regra principal</strong></div>
+            </div>
+            <div class="notice">
+              Regra simples: escolha uma expiração de 3 a 5 candles. Quanto menor o tempo, maior o ruído e maior a chance de entrada emocional.
+            </div>
+          </article>
+
+          <article class="card">
+            <h3>Melhores horários em Brasília</h3>
+            <div class="timing-table">
+              <div><span>08:00–11:00</span><strong>EUR/USD, GBP/USD, USD/JPY</strong></div>
+              <div><span>09:30–12:00</span><strong>Gold, Nasdaq, S&P 500 com cuidado</strong></div>
+              <div><span>14:00–16:30</span><strong>EUR/USD, Gold, índices</strong></div>
+              <div><span>Noite/madrugada</span><strong>Evitar real; usar só estudo/OTC cauteloso</strong></div>
+            </div>
+          </article>
+
+          <article class="card danger-card-soft">
+            <h3>Quando não operar</h3>
+            <div class="text-list warning-list">
+              <div>Preço no meio do caminho, longe da região.</div>
+              <div>Notícia forte próxima: CPI, Payroll, FOMC, juros ou discurso de banco central.</div>
+              <div>Payout abaixo de 75%.</div>
+              <div>Candle muito esticado sem pullback.</div>
+              <div>Depois de loss tentando recuperar.</div>
+              <div>OTC ou Blitz sem padrão visual muito claro.</div>
+            </div>
+          </article>
+        </div>
+
+        <div class="rule-strip">
+          <strong>Configuração sugerida:</strong>
+          <span>Ativo principal EUR/USD real • entrada máxima 1% da banca • stop diário 3% • OTC 0,25% a 0,50% • Blitz somente demo/estudo.</span>
+        </div>
+      </section>
+
+
+      <!-- RANKING -->
+      <section id="tab-ranking" class="tab-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Lista dinâmica</p>
+            <h2>Ranking e horários dos ativos</h2>
+          </div>
+          <span id="rankingUpdated" class="muted">Atualizando...</span>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Posição</th>
+                <th>Ativo</th>
+                <th>Nota agora</th>
+                <th>Risco</th>
+                <th>Liquidez boa</th>
+                <th>Correlação principal</th>
+                <th>Orientação</th>
+              </tr>
+            </thead>
+            <tbody id="rankingTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="schedule-grid" id="scheduleCards"></div>
+      </section>
+
+      <!-- DIÁRIO -->
+      <section id="tab-diario" class="tab-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Controle emocional</p>
+            <h2>Diário de operações</h2>
+          </div>
+          <div class="button-row">
+            <button id="exportCsvBtn" class="ghost-btn">Exportar CSV</button>
+            <button id="clearDiaryBtn" class="danger-btn">Limpar diário</button>
+          </div>
+        </div>
+
+        <div class="diary-layout">
+          <div class="card">
+            <h3>Registrar operação</h3>
+            <div class="form-grid">
+              <label>
+                Data
+                <input id="tradeDate" type="date" />
+              </label>
+              <label>
+                Horário
+                <input id="tradeTime" type="time" />
+              </label>
+              <label>
+                Ativo
+                <select id="tradeAsset"></select>
+              </label>
+              <label>
+                Resultado
+                <select id="tradeResult">
+                  <option value="win">Win</option>
+                  <option value="loss">Loss</option>
+                  <option value="zero">Zero a zero</option>
+                  <option value="erro">Erro operacional</option>
+                </select>
+              </label>
+              <label>
+                Valor da entrada
+                <input id="tradeAmount" type="number" min="0" step="1" placeholder="Ex: 5" />
+              </label>
+              <label>
+                Payout (%)
+                <input id="tradePayout" type="number" min="0" max="98" step="1" value="80" />
+              </label>
+            </div>
+            <label>
+              Observação
+              <textarea id="tradeNote" rows="3" placeholder="Ex: entrei atrasado, notícia próxima, bom setup..."></textarea>
+            </label>
+            <button id="addTradeBtn" class="primary-btn full">Salvar operação</button>
+          </div>
+
+          <aside class="summary-card">
+            <h3>Resumo</h3>
+            <div class="summary-grid">
+              <div><span>Operações</span><strong id="sumTrades">0</strong></div>
+              <div><span>Win rate</span><strong id="sumWinRate">0%</strong></div>
+              <div><span>Resultado total</span><strong id="sumTotal">R$ 0,00</strong></div>
+              <div><span>Resultado hoje</span><strong id="sumToday">R$ 0,00</strong></div>
+            </div>
+            <div id="diaryAdvice" class="notice"></div>
+          </aside>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Hora</th>
+                <th>Ativo</th>
+                <th>Resultado</th>
+                <th>Entrada</th>
+                <th>P/L</th>
+                <th>Observação</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="diaryTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- CHECKLIST -->
+      <section id="tab-checklist" class="tab-panel">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Plano antes de clicar</p>
+            <h2>Checklist operacional</h2>
+          </div>
+          <button id="resetChecklistBtn" class="ghost-btn">Resetar checklist</button>
+        </div>
+
+        <div class="checklist-layout">
+          <div class="card">
+            <h3>Plano da sessão</h3>
+            <div class="form-grid">
+              <label>
+                Ativo principal do dia
+                <select id="planAsset"></select>
+              </label>
+              <label>
+                Máximo de operações
+                <input id="maxOpsPlan" type="number" min="1" max="50" value="5" />
+              </label>
+              <label>
+                Alvo financeiro do dia
+                <input id="dailyTargetPlan" type="number" min="0" step="1" placeholder="Ex: 20" />
+              </label>
+              <label>
+                Motivo para parar
+                <select id="stopReasonPlan">
+                  <option>Stop diário atingido</option>
+                  <option>3 losses seguidos</option>
+                  <option>Perdi foco emocional</option>
+                  <option>Notícia forte próxima</option>
+                  <option>Mercado sem liquidez</option>
+                </select>
+              </label>
+            </div>
+            <textarea id="planNotes" rows="4" placeholder="Regras pessoais da sessão..."></textarea>
+            <button id="savePlanBtn" class="primary-btn full">Salvar plano</button>
+          </div>
+
+          <div class="card">
+            <h3>Checklist antes da operação</h3>
+            <div class="checks">
+              <label><input type="checkbox" class="preCheck" /> Estou no horário de boa liquidez</label>
+              <label><input type="checkbox" class="preCheck" /> O ativo está alinhado com meu perfil</label>
+              <label><input type="checkbox" class="preCheck" /> Não estou tentando recuperar prejuízo</label>
+              <label><input type="checkbox" class="preCheck" /> A entrada respeita o valor máximo da calculadora</label>
+              <label><input type="checkbox" class="preCheck" /> Não tem notícia forte próxima</label>
+              <label><input type="checkbox" class="preCheck" /> Tenho motivo claro para entrar</label>
+            </div>
+            <div id="checkStatus" class="check-status">Marque os itens para liberar a operação dentro do plano.</div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="brand-footer">
+      <div>
+        <img src="assets/logo-forex.png" alt="FOREX" />
+      </div>
+      <div>
+        <strong>FOCO NO PLANO. DISCIPLINA SEMPRE.</strong>
+        <p>
+          Ferramenta educacional. Não há conexão com a IQ Option. Não executa ordens, não prevê mercado e não substitui análise própria.
+        </p>
+        <p class="source-note">
+          Regras internas: classes de ativos, sessões de mercado, gestão de risco, controle de banca e alerta regulatório sobre a IQ Option no Brasil.
+        </p>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
